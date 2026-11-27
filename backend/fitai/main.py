@@ -46,7 +46,25 @@ async def security_headers(request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'"
+    connect_sources = [
+        "'self'",
+        "https://identitytoolkit.googleapis.com",
+        "https://securetoken.googleapis.com",
+        "https://www.googleapis.com",
+        "https://firebaseinstallations.googleapis.com",
+    ]
+    if settings.firebase_auth_emulator_host and settings.environment.lower() != "production":
+        connect_sources.append(f"http://{settings.firebase_auth_emulator_host}")
+    firebase_frame_source = (
+        f"https://{settings.firebase_auth_domain}" if settings.firebase_auth_domain else "https://*.firebaseapp.com"
+    )
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self'; "
+        f"connect-src {' '.join(connect_sources)}; "
+        f"frame-src 'self' {firebase_frame_source} https://*.firebaseapp.com; "
+        "object-src 'none'; base-uri 'self'"
+    )
     return response
 
 
@@ -55,8 +73,28 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/api/v1/config/firebase")
+def firebase_config() -> dict[str, object]:
+    config = settings.firebase_client_config
+    emulator_url = (
+        f"http://{settings.firebase_auth_emulator_host}"
+        if settings.firebase_auth_emulator_host and settings.environment.lower() != "production"
+        else None
+    )
+    return {"enabled": config is not None, "config": config, "emulatorUrl": emulator_url}
+
+
+@app.post("/api/v1/auth/firebase/session", response_model=UserResponse)
+def firebase_session(user: User = Depends(get_current_user)) -> User:
+    if not settings.firebase_project_id:
+        raise HTTPException(status_code=404, detail="Firebase Authentication is not enabled")
+    return user
+
+
 @app.post("/api/v1/auth/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: Credentials, db: Session = Depends(get_db)) -> User:
+    if settings.firebase_project_id:
+        raise HTTPException(status_code=410, detail="Use Firebase Authentication to create an account")
     email = payload.email.lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(status_code=409, detail="An account with this email already exists")
@@ -73,8 +111,10 @@ def register(payload: Credentials, db: Session = Depends(get_db)) -> User:
 
 @app.post("/api/v1/auth/login", response_model=TokenResponse)
 def login(payload: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
+    if settings.firebase_project_id:
+        raise HTTPException(status_code=410, detail="Use Firebase Authentication to sign in")
     user = db.scalar(select(User).where(User.email == payload.email.lower()))
-    if user is None or not verify_password(payload.password, user.password_hash):
+    if user is None or user.password_hash is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email or password is incorrect")
     return TokenResponse(
         access_token=create_access_token(user.id),

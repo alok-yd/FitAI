@@ -1,0 +1,18 @@
+{
+  "name": "fitai-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "esbuild backend/fitai/static/app.js --bundle --format=esm --target=es2022 --outfile=backend/fitai/static/app.bundle.js"
+  },
+  "dependencies": {
+    "firebase": "13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "1.14.7"
+  }
+}

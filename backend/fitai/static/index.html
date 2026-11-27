@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f8f6">
     <title>FitAI — your wellness, in focus</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/styles.css">
-    <script src="/assets/app.js" defer></script>
+    <script type="module" src="/assets/app.bundle.js"></script>
   </head>
   <body>
     <main class="shell">
@@ -35,6 +36,11 @@
           <button id="auth-submit" class="button button-primary full-width" type="submit">Create account</button>
           <p class="switch-copy"><span id="auth-switch-text">Already have an account?</span> <button id="auth-switch" class="text-button" type="button">Sign in</button></p>
           <p id="auth-message" class="form-message" role="status" aria-live="polite"></p>
+          <div id="firebase-actions" class="firebase-actions" hidden>
+            <button id="forgot-password" class="text-button" type="button">Forgot password?</button>
+            <button id="resend-verification" class="text-button" type="button" hidden>Resend verification email</button>
+            <button id="check-verification" class="text-button" type="button" hidden>I've verified my email — continue</button>
+          </div>
         </form>
       </section>
 

@@ -12,3 +12,9 @@ htmlcov/
 node_modules/
 dist/
 build/
+backend/fitai/static/app.bundle.js
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+service-account*.json

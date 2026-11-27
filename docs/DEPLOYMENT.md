@@ -12,6 +12,10 @@ Do not expose the current setup as a production health platform. Before deployme
 
 Obtain an API key from USDA FoodData Central and inject it as `FDC_API_KEY` into the backend runtime. The key must remain server-side. The service returns a clear `503` until configured and a `502` if the provider is unavailable. Test actual provider access and evaluate record coverage, licensing/attribution, update cadence and data quality for intended regions before product release.
 
+## Firebase Authentication
+
+See [Firebase setup](FIREBASE_SETUP.md) for Firebase Console setup, ADC, emulator, migration, and account linking. Production startup requires `FIREBASE_PROJECT_ID` and complete public web configuration. The backend additionally needs ADC with Firebase Auth verification/revocation permissions. Never provide Admin credentials to the browser. `firebase.json` configures the Auth emulator only; Hosting and production deploy targets are intentionally not configured.
+
 ## Mobile and CI
 
 No Android or iOS application, release signing, or app-store workflow exists yet. The GitHub Actions workflow currently installs the Python package, runs the API/unit tests, and applies the Alembic migration to a temporary SQLite database. It is not a deployment pipeline.
