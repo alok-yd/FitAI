@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f6">
+    <title>FitAI — your wellness, in focus</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="FitAI home"><span class="brand-mark">f</span> fit<span>ai</span></a>
+        <div id="account-actions" class="account-actions" hidden>
+          <span id="account-email" class="muted"></span>
+          <button id="logout" class="button button-quiet" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <section id="auth-view" class="auth-layout">
+        <div class="intro">
+          <p class="eyebrow">YOUR WELLNESS, IN FOCUS</p>
+          <h1>Small choices.<br><em>Steady progress.</em></h1>
+          <p class="intro-copy">A calm space to understand your meals and build healthier routines, one day at a time.</p>
+          <div class="trust-note"><span class="trust-dot"></span> Built for everyday wellness, not medical decisions</div>
+        </div>
+        <form id="auth-form" class="panel auth-panel">
+          <p id="auth-eyebrow" class="eyebrow">GET STARTED</p>
+          <h2 id="auth-title">Create your account</h2>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="320">
+          <label for="password">Password <span class="muted">(12 characters or more)</span></label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          <button id="auth-submit" class="button button-primary full-width" type="submit">Create account</button>
+          <p class="switch-copy"><span id="auth-switch-text">Already have an account?</span> <button id="auth-switch" class="text-button" type="button">Sign in</button></p>
+          <p id="auth-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="app-view" hidden>
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow">TODAY, <span id="today-label"></span></p>
+            <h1 id="welcome-title">Your daily snapshot</h1>
+            <p class="muted">A clear view of what you have logged today.</p>
+          </div>
+          <a class="button button-quiet" href="/api/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <section class="metrics-grid" aria-label="Today's nutrition totals">
+          <article class="metric-card"><span>Energy</span><strong><span id="calories">0</span><small>kcal</small></strong><div class="metric-rule"></div></article>
+          <article class="metric-card"><span>Protein</span><strong><span id="protein">0</span><small>g</small></strong><div class="metric-rule mint"></div></article>
+          <article class="metric-card"><span>Carbohydrates</span><strong><span id="carbs">0</span><small>g</small></strong><div class="metric-rule blue"></div></article>
+          <article class="metric-card"><span>Fat</span><strong><span id="fat">0</span><small>g</small></strong><div class="metric-rule amber"></div></article>
+        </section>
+        <p class="data-note">Nutrition totals come from saved meal records matched to USDA FoodData Central. Values are estimates based on recorded portions.</p>
+
+        <div class="content-grid">
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">NUTRITION</p><h2>Find a food</h2></div></div>
+            <form id="food-search-form" class="search-row">
+              <label class="sr-only" for="food-query">Search USDA food records</label>
+              <input id="food-query" type="search" placeholder="Try “basmati rice” or “apple”" minlength="2" maxlength="120" required>
+              <button class="button button-primary" type="submit">Search</button>
+            </form>
+            <p class="source-note">Results are provided by USDA FoodData Central. Availability of Indian regional foods may vary.</p>
+            <div id="food-results" class="food-results" aria-live="polite"></div>
+            <form id="meal-form" class="meal-form" hidden>
+              <div class="selected-food">
+                <span class="eyebrow">SELECTED FOOD</span>
+                <strong id="selected-food-name"></strong>
+                <span id="selected-food-nutrients" class="muted"></span>
+              </div>
+              <input id="selected-fdc-id" type="hidden">
+              <label for="portion">Portion in grams</label>
+              <input id="portion" type="number" min="1" max="5000" step="1" value="100" required>
+              <label for="meal-type">Meal</label>
+              <select id="meal-type">
+                <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option><option value="snack">Snack</option>
+              </select>
+              <button class="button button-primary full-width" type="submit">Add to today's log</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">YOUR DAY</p><h2>Meal log</h2></div><span id="meal-count" class="count-pill">0 meals</span></div>
+            <div id="meal-list" class="meal-list"></div>
+          </section>
+        </div>
+
+        <section class="panel profile-panel">
+          <div class="section-heading"><div><p class="eyebrow">YOUR PROFILE</p><h2>Your wellness profile</h2><p class="muted">Optional details; sensitive fields are not required for food logging.</p></div></div>
+          <form id="profile-form" class="profile-form">
+            <div><label for="display-name">Name</label><input id="display-name" maxlength="120" autocomplete="name"></div>
+            <div><label for="goal">Goal</label><select id="goal"><option value="">Not set</option><option value="weight_management">Weight management</option><option value="muscle_building">Muscle building</option><option value="fat_reduction">Fat reduction</option><option value="general_fitness">General fitness</option><option value="endurance">Endurance</option><option value="healthy_eating">Healthy eating</option><option value="habit_formation">Habit formation</option></select></div>
+            <div><label for="weight">Weight (kg)</label><input id="weight" type="number" min="2" max="500" step="0.1"></div>
+            <div><label for="height">Height (cm)</label><input id="height" type="number" min="50" max="260" step="0.1"></div>
+            <div><label for="dietary-preferences">Dietary preferences</label><input id="dietary-preferences" placeholder="e.g. vegetarian, vegan"></div>
+            <div><label for="allergies">Allergies</label><input id="allergies" placeholder="Separate with commas"></div>
+            <div class="profile-submit"><button class="button button-quiet" type="submit">Save profile</button><span id="profile-message" class="form-message" role="status"></span></div>
+          </form>
+        </section>
+      </section>
+
+      <footer><span>FitAI</span><span>Wellness support, not medical advice.</span><a href="/api/docs">Developer API</a></footer>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </body>
+</html>
